@@ -1,0 +1,8 @@
+package sgcc;
+
+import java.io.Serializable;import java.security.SecureRandom;import java.security.spec.KeySpec;import javax.crypto.SecretKeyFactory;import javax.crypto.spec.PBEKeySpec;import java.util.Base64;
+public class Usuario implements Serializable {private static final long serialVersionUID=1L;private final String nombreUsuario,rol,sal,hashClave;private boolean activo=true;
+ public Usuario(String usuario,char[] clave,String rol){this.nombreUsuario=usuario;this.rol=rol;byte[] b=new byte[16];new SecureRandom().nextBytes(b);sal=Base64.getEncoder().encodeToString(b);hashClave=hash(clave,b);java.util.Arrays.fill(clave,'\0');}
+ private static String hash(char[] clave,byte[] sal){try{KeySpec spec=new PBEKeySpec(clave,sal,120000,256);byte[] h=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();return Base64.getEncoder().encodeToString(h);}catch(Exception e){throw new IllegalStateException(e);}}
+ public boolean autenticar(char[] clave){String h=hash(clave,Base64.getDecoder().decode(sal));java.util.Arrays.fill(clave,'\0');return activo&&java.security.MessageDigest.isEqual(h.getBytes(java.nio.charset.StandardCharsets.UTF_8),hashClave.getBytes(java.nio.charset.StandardCharsets.UTF_8));}public String getNombreUsuario(){return nombreUsuario;}public String getRol(){return rol;}public boolean tienePermiso(String permiso){return rol.equals("ADMIN")||(!permiso.equals("GESTION")&&rol.equals("SUPERVISOR"))||rol.equals("GESTOR");}
+}
