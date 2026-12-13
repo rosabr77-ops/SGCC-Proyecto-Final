@@ -1,1 +1,30 @@
 
+# Archivos generados por NetBeans
+/build/
+/dist/
+/nbproject/private/
+
+# Archivos compilados
+*.class
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Datos locales
+*.dat
+
+# Configuraciones sensibles
+.env
+*.key
+*.pem
+config-local.properties
+
+# Base de datos Derby
+/SGCC_DB/
+derby.log
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+
