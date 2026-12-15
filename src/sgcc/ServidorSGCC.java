@@ -19,6 +19,7 @@ public class ServidorSGCC {
         try {
 
             InicializarBD.inicializar();
+            InicializarUsuarios.inicializar();
 
             try (ServerSocket servidor = new ServerSocket(
                     PUERTO, 50,

@@ -19,9 +19,8 @@ public class ConexionCliente {
         try (Socket socket = new Socket()) {
 
             socket.connect(
-                new InetSocketAddress(HOST, PUERTO),
-                5000
-            );
+                    new InetSocketAddress(HOST, PUERTO),
+                    5000);
 
             socket.setSoTimeout(30000);
 
@@ -35,14 +34,44 @@ public class ConexionCliente {
                         new ObjectInputStream(
                                 socket.getInputStream())) {
 
-                    entrada.setObjectInputFilter(
+                    ObjectInputFilter filtro =
                         ObjectInputFilter.Config.createFilter(
-                            "maxdepth=10;maxrefs=100;"
-                            + "maxbytes=65536;maxarray=100;"
+                            "maxdepth=20;maxrefs=100000;"
+                            + "maxbytes=8388608;maxarray=100000;"
                             + "sgcc.Respuesta;"
+                            + "sgcc.AccesoSesion;"
+                            + "sgcc.Cliente;"
+                            + "sgcc.Factura;"
+                            + "sgcc.FacturaContado;"
+                            + "sgcc.FacturaCredito;"
+                            + "sgcc.Pago;"
+                            + "java.math.BigDecimal;"
+                            + "java.math.BigInteger;"
+                            + "java.lang.Number;"
+                            + "java.time.LocalDate;"
+                            + "java.time.Ser;"
+                            + "java.util.ArrayList;"
+                            + "java.lang.Object;"
                             + "java.lang.String;!*"
-                        )
-                    );
+                        );
+
+                    entrada.setObjectInputFilter(info -> {
+
+                        ObjectInputFilter.Status estado =
+                                filtro.checkInput(info);
+
+                        if (estado ==
+                                ObjectInputFilter.Status.REJECTED) {
+
+                            System.err.println(
+                                "FILTRO: CLASE RECHAZADA: "
+                                + (info.serialClass() == null
+                                    ? "Limite de seguridad"
+                                    : info.serialClass().getName()));
+                        }
+
+                        return estado;
+                    });
 
                     salida.writeObject(solicitud);
                     salida.flush();
